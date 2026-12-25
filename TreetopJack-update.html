@@ -737,7 +737,8 @@ fetch(URL_,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
  const news=readLog(l&&l[1]).filter(u=>u.v>V);
  const install=()=>{try{localStorage.setItem('bj-update',t);localStorage.setItem('bj-update-v',m[1]);localStorage.removeItem('bj-trying')}
   catch(e){return alert('Could not save the update.')}
-  location.reload()};
+  location.reload();
+  if(MOBILE)setTimeout(()=>popup('Update saved',[{v:m[1],changes:['Close the game fully and open it again.']}],[['OK']]),1500)};
  const open=()=>popup('Update available',news,[['Update now',install],['Later']]);
  menuButton('Update game',open);
  const wait=setInterval(()=>{if($('menu').hidden)return;clearInterval(wait);open()},200);
