@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="bj-version" content="6">
+<meta name="bj-version" content="7">
 <script type="application/json" id="bj-log">[
+{"v":7,"changes":["Your leaves are always shown in the top left corner"]},
 {"v":6,"changes":["One version for PC and phone","Phone layout with swipe in the shop"]},
 {"v":5,"changes":["Price balance update: maps and accessories cost more"]},
 {"v":4,"changes":["A window now shows what is new when an update is ready","Added an update log to the main menu"]},
@@ -142,11 +143,15 @@ html.mobile #play:focus-visible{outline:none}
 html.mobile #pages{display:block}
 html.mobile #opts{display:none}
 html.mobile #menu #face{height:18vh}
+#hud{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:12px;z-index:5;display:flex;align-items:center;gap:.3em;min-height:30px;padding:4px 12px;border:3px solid #241b4a;border-radius:12px;background:#161032cc;color:#fff;font:700 22px Fredoka,system-ui,sans-serif;pointer-events:none}
+#hud[hidden]{display:none}
+#menuwallet{display:none!important}
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="Treetop Jack game. Arrows or A and D to chop, Space to retry, F for full screen."></canvas>
 <button class="btn" id="menubtn">Menu</button>
+<div id="hud" hidden></div>
 <div id="intro"><div id="credit" role="img" aria-label="By GX Development"><span style="--i:0" aria-hidden="true">B</span><span style="--i:1" aria-hidden="true">y</span><span style="--i:2" aria-hidden="true"> </span><span class=gx style="--i:3" aria-hidden="true">G</span><span class=gx style="--i:4" aria-hidden="true">X</span><span style="--i:5" aria-hidden="true"> </span><span style="--i:6" aria-hidden="true">D</span><span style="--i:7" aria-hidden="true">e</span><span style="--i:8" aria-hidden="true">v</span><span style="--i:9" aria-hidden="true">e</span><span style="--i:10" aria-hidden="true">l</span><span style="--i:11" aria-hidden="true">o</span><span style="--i:12" aria-hidden="true">p</span><span style="--i:13" aria-hidden="true">m</span><span style="--i:14" aria-hidden="true">e</span><span style="--i:15" aria-hidden="true">n</span><span style="--i:16" aria-hidden="true">t</span></div></div>
 <div class="screen" id="loading"><h1>Treetop Jack</h1><div class="scene"><img id="chopper" alt=""><div id="stem"></div></div><div class="track"><div id="fill"></div><div id="pct">0%</div></div><p id="tip"></p><p>By GX Development</p></div>
 <div class="screen" id="menu" hidden><h1>Treetop Jack</h1><p id="menuwallet"></p><img id="face" alt="The lumberjack"><button id="play">Play</button><button class="btn" id="shopbtn">Shop</button><button class="btn" id="opts">Settings</button><p>By GX Development</p></div>
@@ -496,6 +501,9 @@ function text(t, y, size, color = '#fff') {
 
 let last = performance.now();
 function frame(now) {
+  const hud = el('hud'), total = num(coins + (state === 'play' ? score * multiplier() : 0));
+  hud.hidden = !el('loading').hidden || !el('shop').hidden;
+  if (hud.dataset.n !== total) { hud.dataset.n = total; hud.innerHTML = total + LEAF; }
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (state === 'play') {
     energy -= dt * Math.min(.42, .13 + score * .0018);
