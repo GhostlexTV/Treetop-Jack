@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="bj-version" content="7">
+<meta name="bj-version" content="8">
 <script type="application/json" id="bj-log">[
+{"v":8,"changes":["Accounts: log in to keep your progress on phone and PC"]},
 {"v":7,"changes":["Your leaves are always shown in the top left corner"]},
 {"v":6,"changes":["One version for PC and phone","Phone layout with swipe in the shop"]},
 {"v":5,"changes":["Price balance update: maps and accessories cost more"]},
@@ -146,6 +147,11 @@ html.mobile #menu #face{height:18vh}
 #hud{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:12px;z-index:5;display:flex;align-items:center;gap:.3em;min-height:30px;padding:4px 12px;border:3px solid #241b4a;border-radius:12px;background:#161032cc;color:#fff;font:700 22px Fredoka,system-ui,sans-serif;pointer-events:none}
 #hud[hidden]{display:none}
 #menuwallet{display:none!important}
+.pop{box-sizing:border-box}
+.pop input{display:block;width:100%;box-sizing:border-box;margin:0 0 10px;padding:10px;font:500 18px system-ui,sans-serif;border:3px solid #241b4a;border-radius:10px;background:#fff;color:#241b4a;-webkit-user-select:text;user-select:text}
+.pop input:focus{border-color:#7a5bb5}
+.pop p{font-size:15px!important;margin:0 0 10px}
+.pop .row{flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -751,6 +757,92 @@ fetch(URL_,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
  menuButton('Update game',open);
  const wait=setInterval(()=>{if($('menu').hidden)return;clearInterval(wait);open()},200);
 }).catch(()=>{})})();
+</script>
+<script>
+(()=>{
+const URL_='https://br-still-bar-bhizqwmi-gamesync.compute.c-10.eu-central-1.aws.neon.tech/';
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const put=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+let session=get('bb-session'),email=get('bb-email'),busy=false,pending=!!session,status='',fresh=get('bb-fresh')==='1';
+const snap=()=>({coins,owned:[...owned],gearOwned:[...gearOwned],worn,best,map:MAPS.indexOf(map)});
+// remember when progress last changed, so the newest save wins
+function stamp(){const n=JSON.stringify(snap());if(n===get('bb-snap'))return false;
+ const first=get('bb-snap')===null;put('bb-snap',n);put('bb-t',first?0:Date.now());return true}
+function apply(d){
+ coins=+d.coins||0;best=+d.best>best||d.reset?+d.best||0:best;
+ owned=Array.isArray(d.owned)&&d.owned.length?d.owned.filter(i=>MAPS[i]):[0];
+ gearOwned=Array.isArray(d.gearOwned)?d.gearOwned.filter(i=>GEAR.some(g=>g.id===i)):[];
+ worn=gearOwned.includes(d.worn)?d.worn:null;
+ saveWallet();saveGear();put('bb-best',best);pick(owned.includes(d.map)?d.map:0);
+ if(!el('shop').hidden){showShop();showGear()}
+ if(!el('menu').hidden)showMenuWallet();
+ put('bb-snap',JSON.stringify(snap()));put('bb-t',d.t||0)}
+async function api(body){
+ const r=await fetch(URL_,{method:'POST',body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw Object.assign(new Error(j.error||'Server error'),{status:r.status});
+ return j}
+function forget(){session=email=null;fresh=pending=false;put('bb-fresh',null);put('bb-session',null);put('bb-email',null)}
+async function sync(){
+ if(!session||busy||state==='play')return false;
+ busy=true;pending=false;const s=session;
+ try{
+  stamp();const {data}=await api({action:'load',session:s});
+  if(session!==s||state==='play'){pending=true;return false}
+  stamp();const t=+get('bb-t')||0,cloud=data&&data.t?data:null;
+  if(cloud&&(fresh||cloud.t>t))apply(cloud);
+  else if(!cloud||t>cloud.t){const d={...snap(),t:t||Date.now()};put('bb-t',d.t);await api({action:'save',session:s,data:d})}
+  fresh=false;put('bb-fresh',null);status='Progress saved online.';return true
+ }catch(e){
+  if(e.status===401){forget();status='Please log in again.'}else{pending=true;status='Offline. It will sync later.'}
+  return false
+ }finally{busy=false}}
+let wait=0;
+setInterval(()=>{if(!el('loading')||!el('loading').hidden)return;
+ const changed=state!=='play'&&stamp();wait++;
+ if(changed||(pending&&wait>=5)){wait=0;sync()}},2000);
+addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+function dialog(){
+ const d=document.createElement('dialog');d.className='pop';
+ const add=(tag,text,props)=>{const e=Object.assign(document.createElement(tag),props);if(text)e.textContent=text;d.append(e);return e};
+ add('h2','Account');
+ const note=add('p','',{role:'status'}),row=document.createElement('div');row.className='row';
+ const btn=(text,run)=>{const b=document.createElement('button');b.className='btn';b.textContent=text;
+  b.onclick=async()=>{if(b.disabled)return;b.disabled=true;try{await run()}catch(e){note.textContent=e.status?e.message:'No connection.'}b.disabled=false};row.append(b)};
+ const reopen=()=>{d.close();dialog()};
+ if(session){
+  add('p','Logged in as '+email);note.textContent=status;
+  const pw=add('input','',{type:'password',placeholder:'Password (only to delete account)',autocomplete:'current-password'});
+  btn('Sync now',async()=>{note.textContent='Syncing…';await sync();note.textContent=status});
+  btn('Log out',async()=>{
+   note.textContent='Saving…';
+   if(!await sync()&&session){note.textContent='Could not save online, so you are still logged in.';return}
+   if(session)await api({action:'logout',session}).catch(()=>{});
+   forget();apply({reset:true,t:0});reopen()});
+  let sure=false;
+  btn('Delete account',async()=>{
+   if(!pw.value){note.textContent='Type your password first.';return}
+   if(!sure){sure=true;note.textContent='This removes your account and online save. Tap Delete account again.';return}
+   await api({action:'delete',email,password:pw.value});forget();status='';reopen()});
+ }else{
+  add('p','Log in to have the same progress on phone and PC.');
+  const mail=add('input','',{type:'email',placeholder:'Email',autocomplete:'email'});
+  const pw=add('input','',{type:'password',placeholder:'Password (8+ characters)'});
+  add('p','Your email and game progress are stored online with Neon (Frankfurt). You can delete your account here. There is no password reset yet.');
+  d.append(note);note.textContent=status;
+  const enter=action=>async()=>{
+   note.textContent='Please wait…';
+   const e=mail.value.trim(),j=await api({action,email:e,password:pw.value});
+   session=j.session;email=e;fresh=true;put('bb-fresh','1');put('bb-session',session);put('bb-email',email);
+   await sync();reopen()};
+  btn('Log in',enter('login'));btn('Create account',enter('signup'));
+ }
+ btn('Close',async()=>d.close());
+ d.append(row);d.addEventListener('close',()=>d.remove());
+ document.body.append(d);d.showModal()}
+const b=document.createElement('button');b.className='btn';b.textContent='Account';b.onclick=dialog;el('opts').before(b);
+sync();
+})();
 </script>
 </body>
 </html>
