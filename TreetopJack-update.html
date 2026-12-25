@@ -2,14 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="bj-version" content="5">
+<meta name="bj-version" content="6">
 <script type="application/json" id="bj-log">[
+{"v":6,"changes":["One version for PC and phone","Phone layout with swipe in the shop"]},
 {"v":5,"changes":["Price balance update: maps and accessories cost more"]},
 {"v":4,"changes":["A window now shows what is new when an update is ready","Added an update log to the main menu"]},
 {"v":3,"changes":["Your leaf balance is shown in the main menu"]},
 {"v":2,"changes":["Test of in-game updating"]},
 {"v":1,"changes":["First release"]}
 ]</script>
+<script>window.MOBILE=/Android|iPhone|iPad/i.test(navigator.userAgent);document.documentElement.classList.toggle("mobile",MOBILE)</script>
 <script>window.bjErr=0;addEventListener("error",()=>bjErr=1)</script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -102,6 +104,44 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
 @media (prefers-reduced-motion:reduce){#credit span{animation-name:show}#credit::after{display:none}#credit{animation-name:hide}}
 @keyframes show{to{opacity:1}}
 @keyframes hide{to{opacity:0}}
+html.mobile *{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.mobile :focus,html.mobile canvas:focus{outline:none}
+html.mobile img{-webkit-user-drag:none;pointer-events:none}
+html.mobile .btn{min-height:48px}
+html.mobile #menu{gap:14px;padding:16px}
+html.mobile #menu #face{display:block;height:24vh;width:auto}
+html.mobile #menu #play,html.mobile #menu .btn{width:min(70vw,280px);min-height:56px}
+html.mobile #shop{justify-content:flex-start;overflow:hidden;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(10px + env(safe-area-inset-bottom,0px));box-sizing:border-box;touch-action:pan-y}
+html.mobile #shop h1{font-size:32px}
+html.mobile #shop #wallet{font-size:28px!important}
+html.mobile #shop>*{flex:none}
+html.mobile #shop .row{width:min(100%,420px)}
+html.mobile #shop .tab{flex:1}
+html.mobile #shop #pages{flex:1 1 0;min-height:0;width:100%;overflow-y:auto;touch-action:pan-y}
+html.mobile #maps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:900px;margin:0 auto}
+html.mobile #maps button{min-width:0}
+html.mobile #maps button[aria-pressed="true"]{transform:none}
+html.mobile #maps button small{font-size:16px}
+html.mobile #gear{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:900px;margin:0 auto}
+html.mobile #gear[hidden],html.mobile #maps[hidden]{display:none}
+html.mobile #gear canvas{width:80%;max-width:160px}
+html.mobile #shopnote{font-size:15px!important}
+html.mobile .in-left{animation:inl .2s ease-out}
+html.mobile .in-right{animation:inr .2s ease-out}
+@keyframes inl{from{transform:translateX(-40%);opacity:0}}
+@keyframes inr{from{transform:translateX(40%);opacity:0}}
+@media (orientation:landscape){
+html.mobile #maps{grid-template-columns:repeat(6,minmax(0,1fr))}
+html.mobile #gear{grid-template-columns:repeat(3,minmax(0,1fr))}
+html.mobile #menu{gap:8px}html.mobile #menu #face{display:none}html.mobile #menu #play,html.mobile #menu .btn{min-height:48px;padding-top:4px;padding-bottom:4px}
+html.mobile #shop{gap:4px}html.mobile #shop h1{display:none}html.mobile #gear canvas{max-width:100px}html.mobile #gear em{display:none}
+
+}
+html.mobile #play:focus-visible{outline:none}
+#pages{display:contents}
+html.mobile #pages{display:block}
+html.mobile #opts{display:none}
+html.mobile #menu #face{height:18vh}
 </style>
 </head>
 <body>
@@ -110,7 +150,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
 <div id="intro"><div id="credit" role="img" aria-label="By GX Development"><span style="--i:0" aria-hidden="true">B</span><span style="--i:1" aria-hidden="true">y</span><span style="--i:2" aria-hidden="true"> </span><span class=gx style="--i:3" aria-hidden="true">G</span><span class=gx style="--i:4" aria-hidden="true">X</span><span style="--i:5" aria-hidden="true"> </span><span style="--i:6" aria-hidden="true">D</span><span style="--i:7" aria-hidden="true">e</span><span style="--i:8" aria-hidden="true">v</span><span style="--i:9" aria-hidden="true">e</span><span style="--i:10" aria-hidden="true">l</span><span style="--i:11" aria-hidden="true">o</span><span style="--i:12" aria-hidden="true">p</span><span style="--i:13" aria-hidden="true">m</span><span style="--i:14" aria-hidden="true">e</span><span style="--i:15" aria-hidden="true">n</span><span style="--i:16" aria-hidden="true">t</span></div></div>
 <div class="screen" id="loading"><h1>Treetop Jack</h1><div class="scene"><img id="chopper" alt=""><div id="stem"></div></div><div class="track"><div id="fill"></div><div id="pct">0%</div></div><p id="tip"></p><p>By GX Development</p></div>
 <div class="screen" id="menu" hidden><h1>Treetop Jack</h1><p id="menuwallet"></p><img id="face" alt="The lumberjack"><button id="play">Play</button><button class="btn" id="shopbtn">Shop</button><button class="btn" id="opts">Settings</button><p>By GX Development</p></div>
-<div class="screen" id="shop" hidden><h1>Shop</h1><p id="wallet"></p><div class="row" role="group" aria-label="Shop section"><button class="btn tab" id="tabmaps" aria-pressed="true">Maps</button><button class="btn tab" id="tabgear" aria-pressed="false">Accessories</button></div><div id="maps"></div><div id="gear" hidden></div><p id="shopnote" role="status"></p><button class="btn" id="shopback">Back</button></div>
+<div class="screen" id="shop" hidden><h1>Shop</h1><p id="wallet"></p><div class="row" role="group" aria-label="Shop section"><button class="btn tab" id="tabmaps" aria-pressed="true">Maps</button><button class="btn tab" id="tabgear" aria-pressed="false">Accessories</button></div><div id="pages"><div id="maps"></div><div id="gear" hidden></div></div><p id="shopnote" role="status"></p><button class="btn" id="shopback">Back</button></div>
 <div class="screen" id="settings" hidden><h1>Settings</h1><p id="note">Click a key, then press the new one. Esc cancels.</p><div id="binds"></div><div class="row"><button class="btn" id="defaults">Reset keys</button><button class="btn" id="back">Back</button></div></div>
 <script>
 const x = document.getElementById('c').getContext('2d'), cv = x.canvas;
@@ -174,7 +214,7 @@ function goMenu() {
 function closeSettings() {
   waiting = null; showKeys(); el('settings').hidden = true; el('menu').hidden = false; el('play').focus();
 }
-addEventListener('keydown', e => {
+if (!MOBILE) addEventListener('keydown', e => {
   if (document.querySelector('dialog[open]')) return;
   const k = e.key.toLowerCase();
   if (waiting) {
@@ -207,6 +247,7 @@ addEventListener('keydown', e => {
   if (k === keys.retry || k === 'enter') again();
 });
 cv.addEventListener('pointerdown', e => {
+  if (MOBILE) e.preventDefault();
   if (state === 'over') return again();
   const r = cv.getBoundingClientRect();
   chop(e.clientX < r.left + r.width / 2 ? -1 : 1);
@@ -463,7 +504,7 @@ function frame(now) {
   snip = Math.max(0, snip - dt * 5);
   const dpr = devicePixelRatio || 1, W = Math.round(cv.clientWidth * dpr), Ht = Math.round(cv.clientHeight * dpr);
   if (cv.width !== W || cv.height !== Ht) { cv.width = W; cv.height = Ht; }
-  const s = Math.min(W / 400, Ht / 600), ox = (W - 400 * s) / 2, oy = Ht - 600 * s;
+  const s = Math.min(W / 400, Ht / 600), ox = (W - 400 * s) / 2, oy = Ht - 600 * s - (MOBILE ? Math.min(Math.max(0, Ht - 600 * s) * .3, 70 * s) : 0);
   x.setTransform(s, 0, 0, s, ox, oy);
   const shake = state === 'over' && !calm ? Math.max(0, 1 - (now - deadAt) / 300) * 7 : 0;
   if (shake) x.translate(Math.sin(now / 17) * shake, Math.cos(now / 23) * shake);
@@ -530,14 +571,15 @@ function frame(now) {
     box(p.x - 5, p.y - 3, 10, 6, map.bark[1], 2);
   }
   bot();
-  box(96, 20, 208, 22, '#241b4a', 11);
-  if (energy > 0) box(100, 24, 200 * energy, 14, energy < .3 ? '#ff5d73' : '#6ff5e0', 7);
-  text(score, 110, 56);
+  const hy = MOBILE ? Math.min(T + 66, 20) : 20;
+  box(96, hy, 208, 22, '#241b4a', 11);
+  if (energy > 0) box(100, hy + 4, 200 * energy, 14, energy < .3 ? '#ff5d73' : '#6ff5e0', 7);
+  text(score, hy + 90, 56);
   if (state === 'ready' || state === 'over') box(36, state === 'ready' ? 154 : 164, 328, state === 'ready' ? 140 : 220, '#161032b8', 22);
-  if (state === 'ready') { text('Treetop Jack', 200, 40, '#ffd35c'); text(`Press ${label('left')} or ${label('right')} to start`, 240, 22); text(`${label('full')} for full screen`, 275, 18); }
+  if (state === 'ready') { text('Treetop Jack', 200, 40, '#ffd35c'); if (MOBILE) { text('Tap left or right', 240, 26); text('to start chopping', 275, 22); } else { text(`Press ${label('left')} or ${label('right')} to start`, 240, 22); text(`${label('full')} for full screen`, 275, 18); } }
   if (state === 'over') {
     text(energy <= 0 ? 'Out of stamina' : 'Bonked by a branch', 210, 36, '#ffd35c');
-    text('Best: ' + best, 255, 26); text(`Press ${label('retry')} to retry`, 295, 22); text(`${label('menu')} for menu`, 330, 18); const won = score * multiplier(); text(`+${won} ${won === 1 ? 'leaf' : 'leaves'}${multiplier() > 1 ? ` (×${multiplier()})` : ''}`, 364, 24, '#b6e354');
+    text('Best: ' + best, 255, 26); if (MOBILE) text('Tap to retry', 310, 26); else { text(`Press ${label('retry')} to retry`, 295, 22); text(`${label('menu')} for menu`, 330, 18); } const won = score * multiplier(); text(`+${won} ${won === 1 ? 'leaf' : 'leaves'}${multiplier() > 1 ? ` (×${multiplier()})` : ''}`, 364, 24, '#b6e354');
   }
   requestAnimationFrame(frame);
 }
@@ -622,7 +664,23 @@ function shopTab(gear) {
   el('tabmaps').setAttribute('aria-pressed', !gear); el('tabgear').setAttribute('aria-pressed', gear);
   el('shopnote').textContent = gear ? 'Tap what you are wearing to take it off.' : '';
   if (gear) showGear();
+  el('pages').scrollTop = 0;
 }
+function swipeTab(gear) {
+  if (el('gear').hidden !== gear) return;
+  shopTab(gear);
+  const page = el(gear ? 'gear' : 'maps');
+  page.classList.remove('in-left', 'in-right'); void page.offsetWidth;
+  page.classList.add(gear ? 'in-right' : 'in-left');
+}
+let from = null;
+if (MOBILE) el('shop').addEventListener('touchstart', e => { from = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+if (MOBILE) el('shop').addEventListener('touchend', e => {
+  if (!from) return;
+  const dx = e.changedTouches[0].clientX - from[0], dy = e.changedTouches[0].clientY - from[1];
+  from = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) swipeTab(dx < 0);
+}, { passive: true });
 el('tabmaps').addEventListener('click', () => shopTab(false));
 el('tabgear').addEventListener('click', () => shopTab(true));
 const showMenuWallet = () => { el('menuwallet').innerHTML = `${num(coins)}${LEAF}`; };
