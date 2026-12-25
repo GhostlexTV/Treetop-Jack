@@ -2,7 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="bj-version" content="3">
+<meta name="bj-version" content="4">
+<script type="application/json" id="bj-log">[
+{"v":4,"changes":["A window now shows what is new when an update is ready","Added an update log to the main menu"]},
+{"v":3,"changes":["Your leaf balance is shown in the main menu"]},
+{"v":2,"changes":["Test of in-game updating"]},
+{"v":1,"changes":["First release"]}
+]</script>
 <script>window.bjErr=0;addEventListener("error",()=>bjErr=1)</script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -55,6 +61,11 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
 #maps button[aria-pressed="true"]{border-color:#fff;transform:scale(1.07)}
 #menu{gap:2.2vh}
 #menu .btn{min-width:172px}
+.pop{width:min(440px,90vw);max-height:80vh;overflow:auto;padding:20px;border:4px solid #241b4a;border-radius:16px;background:#f4f1ff;color:#241b4a;font-family:Fredoka,system-ui,sans-serif;text-align:left}
+.pop::backdrop{background:#000a}
+.pop h2,.pop h3{margin:0 0 8px}
+.pop ul{margin:0 0 14px;padding-left:20px}
+.pop .row{justify-content:center}
 #menuwallet{display:flex;align-items:center;justify-content:center;gap:.25em;font-size:clamp(26px,5vh,44px);font-weight:700}
 #shop{overflow:auto;justify-content:safe center;gap:1.2vh;padding:8px 0}
 #shop h1{font-size:clamp(30px,6vh,64px)}
@@ -163,6 +174,7 @@ function closeSettings() {
   waiting = null; showKeys(); el('settings').hidden = true; el('menu').hidden = false; el('play').focus();
 }
 addEventListener('keydown', e => {
+  if (document.querySelector('dialog[open]')) return;
   const k = e.key.toLowerCase();
   if (waiting) {
     e.preventDefault();
@@ -648,15 +660,29 @@ const loader = setInterval(() => {
 (()=>{const URL_='https://raw.githubusercontent.com/GhostlexTV/Treetop-Jack/HEAD/TreetopJack-update.html';
 const V=+document.querySelector('meta[name="bj-version"]').content;
 setTimeout(()=>{if(!bjErr)try{localStorage.removeItem('bj-trying')}catch(e){}},800);
-if(!URL_)return;
+const $=id=>document.getElementById(id);
+const make=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
+const readLog=s=>{try{return JSON.parse(s)}catch(e){return []}};
+function popup(title,log,actions){
+ const d=make('dialog','','pop'),row=make('div','','row');d.append(make('h2',title));
+ for(const u of log){const ul=make('ul');for(const c of u.changes)ul.append(make('li',c));d.append(make('h3','Version '+u.v),ul)}
+ for(const [label,run] of actions){const b=make('button',label,'btn');b.onclick=()=>{d.close();if(run)run()};row.append(b)}
+ d.append(row);d.addEventListener('close',()=>{d.remove();if(!$('menu').hidden)$('play').focus()});
+ document.body.append(d);d.showModal()}
+function menuButton(text,open){const b=make('button',text,'btn');b.onclick=open;$('opts').after(b);return b}
+menuButton('Update log',()=>popup('Update log',readLog($('bj-log').textContent),[['Close']]));
 fetch(URL_,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
  const m=t.match(/<meta name="bj-version" content="(\d+)">/);
  if(!m||+m[1]<=V||!t.includes('</html>'))return;
- const b=document.createElement('button');b.className='btn';b.textContent='Update game';
- b.onclick=()=>{try{localStorage.setItem('bj-update',t);localStorage.setItem('bj-update-v',m[1]);localStorage.removeItem('bj-trying')}
+ const l=t.match(/<script type="application\/json" id="bj-log">([\s\S]*?)<\/script>/);
+ const news=readLog(l&&l[1]).filter(u=>u.v>V);
+ const install=()=>{try{localStorage.setItem('bj-update',t);localStorage.setItem('bj-update-v',m[1]);localStorage.removeItem('bj-trying')}
   catch(e){return alert('Could not save the update.')}
   location.reload()};
- document.getElementById('opts').after(b)}).catch(()=>{})})();
+ const open=()=>popup('Update available',news,[['Update now',install],['Later']]);
+ menuButton('Update game',open);
+ const wait=setInterval(()=>{if($('menu').hidden)return;clearInterval(wait);open()},200);
+}).catch(()=>{})})();
 </script>
 </body>
 </html>
