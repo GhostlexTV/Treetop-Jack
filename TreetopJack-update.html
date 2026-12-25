@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="bj-version" content="2">
+<meta name="bj-version" content="3">
 <script>window.bjErr=0;addEventListener("error",()=>bjErr=1)</script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -55,6 +55,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
 #maps button[aria-pressed="true"]{border-color:#fff;transform:scale(1.07)}
 #menu{gap:2.2vh}
 #menu .btn{min-width:172px}
+#menuwallet{display:flex;align-items:center;justify-content:center;gap:.25em;font-size:clamp(26px,5vh,44px);font-weight:700}
 #shop{overflow:auto;justify-content:safe center;gap:1.2vh;padding:8px 0}
 #shop h1{font-size:clamp(30px,6vh,64px)}
 #maps{grid-template-columns:repeat(4,min(23vw,21vh,220px));gap:1vh 2.4vh}
@@ -96,7 +97,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
 <button class="btn" id="menubtn">Menu</button>
 <div id="intro"><div id="credit" role="img" aria-label="By GX Development"><span style="--i:0" aria-hidden="true">B</span><span style="--i:1" aria-hidden="true">y</span><span style="--i:2" aria-hidden="true"> </span><span class=gx style="--i:3" aria-hidden="true">G</span><span class=gx style="--i:4" aria-hidden="true">X</span><span style="--i:5" aria-hidden="true"> </span><span style="--i:6" aria-hidden="true">D</span><span style="--i:7" aria-hidden="true">e</span><span style="--i:8" aria-hidden="true">v</span><span style="--i:9" aria-hidden="true">e</span><span style="--i:10" aria-hidden="true">l</span><span style="--i:11" aria-hidden="true">o</span><span style="--i:12" aria-hidden="true">p</span><span style="--i:13" aria-hidden="true">m</span><span style="--i:14" aria-hidden="true">e</span><span style="--i:15" aria-hidden="true">n</span><span style="--i:16" aria-hidden="true">t</span></div></div>
 <div class="screen" id="loading"><h1>Treetop Jack</h1><div class="scene"><img id="chopper" alt=""><div id="stem"></div></div><div class="track"><div id="fill"></div><div id="pct">0%</div></div><p id="tip"></p><p>By GX Development</p></div>
-<div class="screen" id="menu" hidden><h1>Treetop Jack</h1><img id="face" alt="The lumberjack"><button id="play">Play</button><button class="btn" id="shopbtn">Shop</button><button class="btn" id="opts">Settings</button><p>By GX Development</p></div>
+<div class="screen" id="menu" hidden><h1>Treetop Jack</h1><p id="menuwallet"></p><img id="face" alt="The lumberjack"><button id="play">Play</button><button class="btn" id="shopbtn">Shop</button><button class="btn" id="opts">Settings</button><p>By GX Development</p></div>
 <div class="screen" id="shop" hidden><h1>Shop</h1><p id="wallet"></p><div class="row" role="group" aria-label="Shop section"><button class="btn tab" id="tabmaps" aria-pressed="true">Maps</button><button class="btn tab" id="tabgear" aria-pressed="false">Accessories</button></div><div id="maps"></div><div id="gear" hidden></div><p id="shopnote" role="status"></p><button class="btn" id="shopback">Back</button></div>
 <div class="screen" id="settings" hidden><h1>Settings</h1><p id="note">Click a key, then press the new one. Esc cancels.</p><div id="binds"></div><div class="row"><button class="btn" id="defaults">Reset keys</button><button class="btn" id="back">Back</button></div></div>
 <script>
@@ -611,6 +612,8 @@ function shopTab(gear) {
 }
 el('tabmaps').addEventListener('click', () => shopTab(false));
 el('tabgear').addEventListener('click', () => shopTab(true));
+const showMenuWallet = () => { el('menuwallet').innerHTML = `${num(coins)}${LEAF}`; };
+new MutationObserver(showMenuWallet).observe(el('menu'), { attributeFilter: ['hidden'] });
 function closeShop() { el('shop').hidden = true; el('menu').hidden = false; el('play').focus(); }
 el('shopbtn').addEventListener('click', () => { el('menu').hidden = true; el('shop').hidden = false; shopTab(false); showShop(); el('shopback').focus({ preventScroll: true }); el('shop').scrollTop = 0; });
 el('shopback').addEventListener('click', closeShop);
