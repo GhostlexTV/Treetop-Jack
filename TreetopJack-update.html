@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="bj-version" content="4">
+<meta name="bj-version" content="5">
 <script type="application/json" id="bj-log">[
+{"v":5,"changes":["Price balance update: maps and accessories cost more"]},
 {"v":4,"changes":["A window now shows what is new when an update is ready","Added an update log to the main menu"]},
 {"v":3,"changes":["Your leaf balance is shown in the main menu"]},
 {"v":2,"changes":["Test of in-game updating"]},
@@ -378,12 +379,12 @@ const POSES = [
   [209, 129, -7, 236, 155, 4], [225, 142, -3, 243, 174, 5], [229, 150, -5, 259, 182, 5], [229, 150, -5, 259, 182, 5],
   [108, 162, -40, 134, 156, -28], [271, 314, 17, 288, 346, 28], [301, 375, 42, 298, 403, 50]];
 const GEAR = [
-  { id: 'santa', name: 'Santa hat', price: 100, x: 2, text: 'A warm hat for a jolly lumberjack.' },
-  { id: 'party', name: 'Party hat', price: 250, x: 3, text: 'Every chop is a celebration.' },
-  { id: 'shades', name: 'Sunglasses', price: 500, x: 4, face: true, text: 'Too cool to look at falling leaves.' },
-  { id: 'cowboy', name: 'Cowboy hat', price: 1250, x: 5, text: 'For the fastest axe in the west.' },
-  { id: 'tophat', name: 'Top hat', price: 2000, x: 8, text: 'Fine manners, finer chopping.' },
-  { id: 'crown', name: 'Crown', price: 5000, x: 10, text: 'Rule the forest as king of the choppers.' }];
+  { id: 'santa', name: 'Santa hat', price: 400, x: 2, text: 'A warm hat for a jolly lumberjack.' },
+  { id: 'party', name: 'Party hat', price: 1000, x: 3, text: 'Every chop is a celebration.' },
+  { id: 'shades', name: 'Sunglasses', price: 2000, x: 4, face: true, text: 'Too cool to look at falling leaves.' },
+  { id: 'cowboy', name: 'Cowboy hat', price: 5000, x: 5, text: 'For the fastest axe in the west.' },
+  { id: 'tophat', name: 'Top hat', price: 8000, x: 8, text: 'Fine manners, finer chopping.' },
+  { id: 'crown', name: 'Crown', price: 20000, x: 10, text: 'Rule the forest as king of the choppers.' }];
 const multiplier = () => GEAR.find(g => g.id === worn)?.x || 1;
 
 function drawGear(c, id, pose) {
@@ -557,7 +558,7 @@ function pick(i) {
   [...el('maps').children].forEach((btn, n) => btn.setAttribute('aria-pressed', n === +i));
   try { localStorage.setItem('bb-map', i); } catch (e) {}
 }
-const PRICES = [0, 50, 100, 250, 500, 1250, 2000, 3500, 5000, 7500, 10000, 15000, 20000, 30000, 40000, 50000];
+const PRICES = [0, 500, 1000, 2500, 5000, 12500, 20000, 35000, 50000, 75000, 100000, 150000, 200000, 300000, 400000, 500000];
 const price = i => PRICES[i];
 const num = n => n.toLocaleString('en-US');
 let coins = 0, owned = null, saved = 0;
