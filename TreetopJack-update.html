@@ -228,6 +228,23 @@ html.mobile #menu#menu button:focus{outline:none}
  linear-gradient(var(--sky0,#1d1650),var(--sky1,#5a3fa5))!important}
 #menu#menu #face{display:block;position:fixed;z-index:-1;left:50%;bottom:calc(var(--g) - 2.5vh);transform:translateX(-50%);height:clamp(130px,28vh,270px);width:auto;pointer-events:none;filter:drop-shadow(0 6px 4px #0006)}
 @media (max-height:520px){#menu#menu #face{display:none}}
+/* phone menu: fixed in place (no swiping), centred, and clear of the leaf counter */
+html.mobile,html.mobile body{overflow:hidden;overscroll-behavior:none}
+html.mobile #menu#menu{overflow:hidden;overscroll-behavior:none;touch-action:none;align-content:safe center;padding:calc(74px + env(safe-area-inset-top,0px)) 16px calc(9vh + 17vh)}
+@media (orientation:portrait){html.mobile #menu#menu #face{height:clamp(110px,23vh,240px)}}
+@media (max-height:700px) and (orientation:portrait){
+html.mobile #menu#menu{gap:8px 10px;padding-top:calc(68px + env(safe-area-inset-top,0px));padding-bottom:calc(9vh + 12vh)}
+html.mobile #menu#menu h1{font-size:40px}
+html.mobile #menu#menu #stats{gap:5px}
+html.mobile #menu#menu #stats button{min-height:30px;padding:2px 8px;font-size:13px}
+html.mobile #menu#menu #play{min-height:52px;margin-top:2px;font-size:28px}
+html.mobile #menu#menu .btn{min-height:40px;font-size:15px}
+html.mobile #menu#menu #face{height:17vh}}
+@media (orientation:landscape) and (max-height:520px){
+html.mobile #menu#menu{gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 90px 26px}
+html.mobile #menu#menu h1{font-size:36px}
+html.mobile #menu#menu #play{min-height:48px;margin-block:0;font-size:26px}
+html.mobile #menu#menu .btn{width:140px;min-height:40px;font-size:15px}}
 </style>
 </head>
 <body>
